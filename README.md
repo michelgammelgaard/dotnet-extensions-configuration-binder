@@ -1,4 +1,50 @@
-# Acidic.Extensions.Configuration.Binder ![ci branch parameter](https://github.com/acidicsoftware/dotnet-extensions-configuration-binder/workflows/Continuous%20Integration/badge.svg?branch=trunk)
+# Acidic.Extensions.Configuration.Binder
+
+## Deprecation Notice ⚠️
+
+This package is **deprecated**.  
+
+The functionality provided—generic binding from `IConfiguration` to a typed object—is now fully supported by the official [`Microsoft.Extensions.Configuration.Binder`](https://www.nuget.org/packages/Microsoft.Extensions.Configuration.Binder) NuGet package. We recommend migrating to that package.
+
+### Why this package is deprecated
+
+- The official `ConfigurationBinder` now provides the same `.Get<T>()` method.
+- Using the official package reduces maintenance overhead and improves compatibility with newer .NET versions.
+- Your existing code can be updated with minimal changes.
+
+### Migration Guide
+
+**Before**
+```csharp
+public class SiteConfigurations : Configurations
+{
+    public string SiteTitle { get; set; } = string.Empty;
+
+    public SiteConfigurations() : base("Site")
+    {
+    }
+}
+
+public void DoStuff(IConfiguration configuration) {
+    var siteConfigurations = configuration.Bind<SiteConfigurations>();
+    var siteTitle = siteConfigurations.SiteTitle;
+}
+```
+
+**After**
+```csharp
+public struct SiteConfigurations
+{
+    public string SiteTitle { get; set; }
+}
+
+public void DoStuff(IConfiguration configuration) {
+    var siteConfigurations = configuration.GetRequiredSection("Site").Get<SiteConfigurations>();
+    var siteTitle = siteConfigurations?.SiteTitle;
+}
+```
+
+## Original Documentation
 
 Acidic.Extensions.Configuration.Binder extends upon Microsoft.Extensions.Configuration.Binder adding new functionality simplifying the process of binding configuration sections to a model.
 
@@ -7,9 +53,9 @@ Your configuration model must implement the interface [Configurations](src/Acidi
 ```csharp
 public class SiteConfigurations : Configurations
 {
-    public string SiteTitle { get; set; }
+    public string SiteTitle { get; set; } = string.Empty;
 
-    public SerilogSettings() : base("Site")
+    public SiteConfigurations() : base("Site")
     {
     }
 }
